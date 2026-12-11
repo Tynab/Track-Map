@@ -109,7 +109,7 @@ public sealed class UserService(ILogger<UserService> logger, HttpClient httpClie
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "CreateUserService-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "CreateUserService-Exception: {UserName}", request?.UserName);
 
             return default;
         }
@@ -130,7 +130,7 @@ public sealed class UserService(ILogger<UserService> logger, HttpClient httpClie
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "EditUserService-Exception: {Id} - {Request}", id, request.Serialize());
+            _logger.LogError(ex, "EditUserService-Exception: {Id}", id);
 
             return default;
         }
@@ -151,7 +151,7 @@ public sealed class UserService(ILogger<UserService> logger, HttpClient httpClie
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "UpdateUserService-Exception: {Id} - {Request}", id, request.Serialize());
+            _logger.LogError(ex, "UpdateUserService-Exception: {Id}", id);
 
             return default;
         }

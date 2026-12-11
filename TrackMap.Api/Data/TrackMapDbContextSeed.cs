@@ -15,13 +15,13 @@ public sealed class TrackMapDbContextSeed
 {
     private readonly PasswordHasher<User> _passwordHasher = new();
 
-    public async Task SeedAsync(ILogger<TrackMapDbContextSeed>? logger, TrackMapDbContext context)
+    public async Task SeedAsync(ILogger<TrackMapDbContextSeed>? logger, TrackMapDbContext context, bool seedDemoData)
     {
         try
         {
             var userIds = Range(0, 8).Select(i => NewGuid()).ToArray();
 
-            if (!context.Users.Any())
+            if (seedDemoData && !context.Users.Any())
             {
                 var lastNames = new string[] { "Nguyễn", "Trần", "Lê", "Phạm", "Phan", "Trương", "Bùi", "Đặng" };
                 var midNames = new string[] { "Văn", "Thị", "Văn", "Thị", "Văn", "Thị", "Văn", "Thị" };
@@ -72,7 +72,7 @@ public sealed class TrackMapDbContextSeed
                 }));
             }
 
-            if (!context.UserRoles.Any())
+            if (seedDemoData && !context.UserRoles.Any())
             {
                 _ = await context.UserRoles.AddAsync(new IdentityUserRole<Guid>
                 {
@@ -87,7 +87,7 @@ public sealed class TrackMapDbContextSeed
                 }));
             }
 
-            if (!context.Devices.Any())
+            if (seedDemoData && !context.Devices.Any())
             {
                 var lats = new decimal[] { 10.803140162639943m, 10.79034727955936m, 10.772253852070987m, 10.836946301832068m, 10.857962793166275m, 10.822174246205119m, 10.773312964050522m, 10.764001751194433m };
                 var lngs = new decimal[] { 106.63803618847192m, 106.70441598348812m, 106.67987342754463m, 106.66718421214821m, 106.75619861929913m, 106.6868427936832m, 106.66864600773071m, 106.69611663977756m };

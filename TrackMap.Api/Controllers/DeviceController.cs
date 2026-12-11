@@ -1,8 +1,9 @@
-﻿using AutoMapper;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
 using TrackMap.Api.Entities;
+using TrackMap.Api.Mappers;
 using TrackMap.Api.Repositories;
 using TrackMap.Common.Dtos.Device;
 using TrackMap.Common.Requests.Device;
@@ -14,11 +15,11 @@ using static System.DateTime;
 namespace TrackMap.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/devices")]
-public sealed class DeviceController(ILogger<DeviceController> logger, IMapper mapper, IDeviceRepository repository, IUserRepository userRepository) : ControllerBase
+public sealed class DeviceController(ILogger<DeviceController> logger, IDeviceRepository repository, IUserRepository userRepository) : ControllerBase
 {
     private readonly ILogger<DeviceController> _logger = logger;
-    private readonly IMapper _mapper = mapper;
     private readonly IDeviceRepository _repository = repository;
     private readonly IUserRepository _userRepository = userRepository;
 
@@ -28,7 +29,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
     {
         try
         {
-            var rslt = _mapper.Map<IEnumerable<DeviceResponse>>(await _repository.GetAll()).ToList();
+            var rslt = (await _repository.GetAll()).Select(x => x.ToResponse()).ToList();
 
             return rslt.IsEmptyOrNull() ? NotFound() : Ok(rslt);
         }
@@ -56,7 +57,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
                 {
                     id,
                 }
-            }) : Ok(_mapper.Map<DeviceResponse>(ent));
+            }) : Ok(ent.ToResponse());
         }
         catch (Exception ex)
         {
@@ -72,7 +73,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
     {
         try
         {
-            return Ok(_mapper.Map<PagedList<DeviceResponse>>(await _repository.Search(dto)));
+            return Ok((await _repository.Search(dto)).ToResponse());
         }
         catch (Exception ex)
         {
@@ -101,9 +102,9 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
                 });
             }
 
-            var rslt = await _repository.Create(_mapper.Map<Device>(request));
+            var rslt = await _repository.Create(request.ToEntity());
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<DeviceResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
@@ -161,7 +162,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
 
             var rslt = await _repository.Update(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<DeviceResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
@@ -247,7 +248,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
 
             var rslt = await _repository.Update(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<DeviceResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
@@ -280,7 +281,7 @@ public sealed class DeviceController(ILogger<DeviceController> logger, IMapper m
 
             var rslt = await _repository.Delete(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<DeviceResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {

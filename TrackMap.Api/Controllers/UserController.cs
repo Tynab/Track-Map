@@ -1,9 +1,10 @@
-﻿using AutoMapper;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Swashbuckle.AspNetCore.Annotations;
 using System.ComponentModel.DataAnnotations;
 using TrackMap.Api.Entities;
+using TrackMap.Api.Mappers;
 using TrackMap.Api.Repositories;
 using TrackMap.Common.Dtos.User;
 using TrackMap.Common.Requests.User;
@@ -15,11 +16,11 @@ using static System.DateTime;
 namespace TrackMap.Api.Controllers;
 
 [ApiController]
+[Authorize]
 [Route("api/users")]
-public sealed class UserController(ILogger<UserController> logger, IMapper mapper, IUserRepository repository) : ControllerBase
+public sealed class UserController(ILogger<UserController> logger, IUserRepository repository) : ControllerBase
 {
     private readonly ILogger<UserController> _logger = logger;
-    private readonly IMapper _mapper = mapper;
     private readonly IUserRepository _repository = repository;
     private readonly PasswordHasher<User> _passwordHasher = new();
 
@@ -29,7 +30,7 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
     {
         try
         {
-            var rslt = _mapper.Map<IEnumerable<UserResponse>>(await _repository.GetAll()).ToList();
+            var rslt = (await _repository.GetAll()).Select(x => x.ToResponse()).ToList();
 
             return rslt.IsEmptyOrNull() ? NotFound() : Ok(rslt);
         }
@@ -57,7 +58,7 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
                 {
                     id,
                 }
-            }) : Ok(_mapper.Map<UserResponse>(ent));
+            }) : Ok(ent.ToResponse());
         }
         catch (Exception ex)
         {
@@ -73,7 +74,7 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
     {
         try
         {
-            return Ok(_mapper.Map<PagedList<UserResponse>>(await _repository.Search(dto)));
+            return Ok((await _repository.Search(dto)).ToResponse());
         }
         catch (Exception ex)
         {
@@ -115,17 +116,17 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
                 });
             }
 
-            var ent = _mapper.Map<User>(request);
+            var ent = request.ToEntity();
 
             ent.PasswordHash = _passwordHasher.HashPassword(ent, request.Password);
 
             var rslt = await _repository.Create(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<UserResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "CreateUserController-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "CreateUserController-Exception: {UserName}", request.UserName);
 
             return Problem();
         }
@@ -176,11 +177,11 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
 
             var rslt = await _repository.Update(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<UserResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "EditUserController-Exception: {Id} - {Request}", id, request.Serialize());
+            _logger.LogError(ex, "EditUserController-Exception: {Id}", id);
 
             return Problem();
         }
@@ -247,11 +248,11 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
 
             var rslt = await _repository.Update(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<UserResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "UpdateUserController-Exception: {Id} - {Request}", id, request.Serialize());
+            _logger.LogError(ex, "UpdateUserController-Exception: {Id}", id);
 
             return Problem();
         }
@@ -280,7 +281,7 @@ public sealed class UserController(ILogger<UserController> logger, IMapper mappe
 
             var rslt = await _repository.Delete(ent);
 
-            return rslt is null ? Problem() : Ok(_mapper.Map<UserResponse>(rslt));
+            return rslt is null ? Problem() : Ok(rslt.ToResponse());
         }
         catch (Exception ex)
         {

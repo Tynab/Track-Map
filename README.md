@@ -20,11 +20,23 @@ public async Task GetCurrentPosition() => Position = (await Geolocation!.GetCurr
 ```
 
 ## CONFIGURATION
-The API no longer keeps the database connection string in `appsettings.json`. Set it before running `TrackMap.Api`:
+The API keeps no secrets in `appsettings.json`. Set the database connection string and the JWT signing key (at least 32 characters) before running `TrackMap.Api`:
 
 ```bash
 cd TrackMap.Api
 dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost;Database=TrackMap;User ID=<user>;Password=<password>;TrustServerCertificate=true"
+dotnet user-secrets set "JwtSecurityKey" "<random secret, at least 32 characters>"
 ```
 
-In Docker or production, use the environment variable `ConnectionStrings__Default` instead.
+In Docker or production, use the environment variables `ConnectionStrings__Default` and `JwtSecurityKey` instead.
+
+The API only accepts browser requests from the origins listed in `Cors:AllowedOrigins` (by default the local Blazor client). Add your deployed client URL there.
+
+The `Migrations/` folder is ignored by git, so on a fresh clone create the first migration before running the API (it applies migrations and seeds data at startup):
+
+```bash
+dotnet tool install --global dotnet-ef
+dotnet ef migrations add InitialCreate --project TrackMap.Api
+```
+
+Demo users and devices are seeded only when the API runs in the `Development` environment. Other environments get the `Admin` and `User` roles only.

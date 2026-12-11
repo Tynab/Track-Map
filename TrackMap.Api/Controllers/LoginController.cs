@@ -18,9 +18,9 @@ namespace TrackMap.Api.Controllers;
 
 [ApiController]
 [Route("api/login")]
-public sealed class LoginController(ILogger<UserController> logger, IConfiguration configuration, SignInManager<User> signInManager) : ControllerBase
+public sealed class LoginController(ILogger<LoginController> logger, IConfiguration configuration, SignInManager<User> signInManager) : ControllerBase
 {
-    private readonly ILogger<UserController> _logger = logger;
+    private readonly ILogger<LoginController> _logger = logger;
     private readonly IConfiguration _configuration = configuration;
     private readonly SignInManager<User> _signInManager = signInManager;
 
@@ -30,14 +30,8 @@ public sealed class LoginController(ILogger<UserController> logger, IConfigurati
     {
         try
         {
-            if (request.UserName.IsNotWhiteSpaceAndNull() && request.Password.IsNotWhiteSpaceAndNull() && (await _signInManager.PasswordSignInAsync(request.UserName, request.Password, false, false)).Succeeded)
+            if (request.UserName.IsNotWhiteSpaceAndNull() && request.Password.IsNotWhiteSpaceAndNull() && await _signInManager.UserManager.FindByNameAsync(request.UserName) is { } user && (await _signInManager.CheckPasswordSignInAsync(user, request.Password, false)).Succeeded)
             {
-                var user = await _signInManager.UserManager.FindByNameAsync(request.UserName);
-
-                if (user is null)
-                {
-                    return NotFound();
-                }
 
                 var claims = new List<Claim>
                 {
@@ -69,7 +63,7 @@ public sealed class LoginController(ILogger<UserController> logger, IConfigurati
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "LoginLoginController-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "LoginLoginController-Exception: {UserName}", request.UserName);
 
             return Problem();
         }

@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using TrackMap.Api.Entities;
+﻿using TrackMap.Api.Entities;
 using TrackMap.Common.Dtos.User;
 using TrackMap.Common.Requests.User;
 using TrackMap.Common.Responses;
@@ -10,31 +9,52 @@ using static System.Guid;
 
 namespace TrackMap.Api.Mappers;
 
-public sealed class UserMapper : Profile
+public static class UserMapper
 {
-    public UserMapper()
+    public static User ToEntity(this UserCreateRequest request) => new()
     {
-        _ = CreateMap<UserCreateRequest, User>()
-            .ForMember(d => d.Id, o => o.MapFrom(s => NewGuid()))
-            .ForMember(d => d.CreatedAt, o => o.MapFrom(s => Now))
-            .ForMember(d => d.NormalizedUserName, o => o.MapFrom(s => s.UserName.IsWhiteSpaceOrNull() ? string.Empty : s.UserName.ToUpperInvariant()))
-            .ForMember(d => d.NormalizedEmail, o => o.MapFrom(s => s.Email.IsWhiteSpaceOrNull() ? string.Empty : s.Email.ToUpperInvariant()))
-            .ForMember(d => d.SecurityStamp, o => o.MapFrom(s => NewGuid()))
-            .ForMember(d => d.UpdatedBy, o => o.Ignore())
-            .ForMember(d => d.UpdatedAt, o => o.Ignore())
-            .ForMember(d => d.EmailConfirmed, o => o.Ignore())
-            .ForMember(d => d.PasswordHash, o => o.Ignore())
-            .ForMember(d => d.ConcurrencyStamp, o => o.Ignore())
-            .ForMember(d => d.PhoneNumberConfirmed, o => o.Ignore())
-            .ForMember(d => d.TwoFactorEnabled, o => o.Ignore())
-            .ForMember(d => d.LockoutEnd, o => o.Ignore())
-            .ForMember(d => d.LockoutEnabled, o => o.Ignore())
-            .ForMember(d => d.AccessFailedCount, o => o.Ignore());
+        Id = NewGuid(),
+        UserName = request.UserName,
+        NormalizedUserName = request.UserName.IsWhiteSpaceOrNull() ? string.Empty : request.UserName.ToUpperInvariant(),
+        Email = request.Email,
+        NormalizedEmail = request.Email.IsWhiteSpaceOrNull() ? string.Empty : request.Email.ToUpperInvariant(),
+        PhoneNumber = request.PhoneNumber,
+        FullName = request.FullName,
+        SecurityStamp = NewGuid().ToString(),
+        CreatedBy = request.CreatedBy,
+        CreatedAt = Now
+    };
 
-        _ = CreateMap<User, UserResponse>();
+    public static UserResponse ToResponse(this User user) => new()
+    {
+        Id = user.Id,
+        FullName = user.FullName,
+        UserName = user.UserName,
+        Email = user.Email,
+        PhoneNumber = user.PhoneNumber,
+        CreatedBy = user.CreatedBy,
+        CreatedAt = user.CreatedAt,
+        UpdatedBy = user.UpdatedBy,
+        UpdatedAt = user.UpdatedAt,
+        Devices = user.Devices?.Select(DeviceMapper.ToDto).ToList()
+    };
 
-        _ = CreateMap<User, UserDto>();
+    public static UserDto ToDto(this User user) => new()
+    {
+        Id = user.Id,
+        FullName = user.FullName,
+        UserName = user.UserName,
+        Email = user.Email,
+        PhoneNumber = user.PhoneNumber,
+        CreatedBy = user.CreatedBy,
+        CreatedAt = user.CreatedAt,
+        UpdatedBy = user.UpdatedBy,
+        UpdatedAt = user.UpdatedAt
+    };
 
-        _ = CreateMap<PagedList<User>, PagedList<UserResponse>>();
-    }
+    public static PagedList<UserResponse> ToResponse(this PagedList<User> source) => new()
+    {
+        MetaData = source.MetaData,
+        Items = source.Items?.Select(ToResponse).ToList()
+    };
 }
