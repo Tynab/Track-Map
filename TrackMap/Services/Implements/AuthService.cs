@@ -30,7 +30,7 @@ public sealed class AuthService(ILogger<AuthService> logger, HttpClient httpClie
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "RegisterAuthService-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "RegisterAuthService-Exception: {UserName}", request?.UserName);
 
             return default;
         }
@@ -59,7 +59,7 @@ public sealed class AuthService(ILogger<AuthService> logger, HttpClient httpClie
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "LoginAuthService-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "LoginAuthService-Exception: {UserName}", request?.UserName);
 
             return default;
         }

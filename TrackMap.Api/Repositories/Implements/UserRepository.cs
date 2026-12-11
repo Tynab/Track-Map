@@ -101,7 +101,7 @@ public sealed class UserRepository(ILogger<UserRepository> logger, TrackMapDbCon
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "CreateUserRepository-Exception: {Entity}", entity.Serialize());
+            _logger.LogError(ex, "CreateUserRepository-Exception: {Id}", entity.Id);
 
             throw;
         }
@@ -126,7 +126,7 @@ public sealed class UserRepository(ILogger<UserRepository> logger, TrackMapDbCon
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "UpdateUserRepository-Exception: {Entity}", entity.Serialize());
+            _logger.LogError(ex, "UpdateUserRepository-Exception: {Id}", entity.Id);
 
             throw;
         }
@@ -142,7 +142,7 @@ public sealed class UserRepository(ILogger<UserRepository> logger, TrackMapDbCon
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "DeleteUserRepository-Exception: {Entity}", entity.Serialize());
+            _logger.LogError(ex, "DeleteUserRepository-Exception: {Id}", entity.Id);
 
             throw;
         }

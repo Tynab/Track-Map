@@ -65,7 +65,7 @@ public sealed class RegisterController(ILogger<RegisterController> logger, UserM
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "RegisterRegisterController-Exception: {Request}", request.Serialize());
+            _logger.LogError(ex, "RegisterRegisterController-Exception: {UserName}", request.UserName);
 
             return Problem();
         }
