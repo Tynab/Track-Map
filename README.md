@@ -18,3 +18,13 @@ public async Task GetCurrentPosition() => Position = (await Geolocation!.GetCurr
     TimeoutTimeSpan = FromMinutes(1)
 })).Location;
 ```
+
+## CONFIGURATION
+The API no longer keeps the database connection string in `appsettings.json`. Set it before running `TrackMap.Api`:
+
+```bash
+cd TrackMap.Api
+dotnet user-secrets set "ConnectionStrings:Default" "Server=localhost;Database=TrackMap;User ID=<user>;Password=<password>;TrustServerCertificate=true"
+```
+
+In Docker or production, use the environment variable `ConnectionStrings__Default` instead.
